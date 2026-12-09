@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CORTE YA — Turnos y Fidelidad</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --card: #151821;
+      --card-soft: #1d2230;
+      --border: #2a3042;
+      --text: #f8fafc;
+      --muted: #9aa4b8;
+      --accent: #ff2e4c;
+      --accent-soft: rgba(255, 46, 76, 0.16);
+      --accent-contrast: #ffffff;
+      --gold: #f5b921;
+      --ok: #16a34a;
+      --danger: #ef4444;
+    }
+
+    body.mode-mujer {
+      --bg: #fdf2f8;
+      --card: #ffffff;
+      --card-soft: #fce7f3;
+      --border: #f3c6df;
+      --text: #1f1624;
+      --muted: #6e5977;
+      --accent: #ec4899;
+      --accent-soft: rgba(236, 72, 153, 0.14);
+      --accent-contrast: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .h2 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+      margin: 0;
+    }
+
+    .field {
+      margin-top: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 8px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .local-item {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      border-radius: 15px;
+      padding: 13px;
+      margin-top: 10px;
+    }
+
+    .local-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-libre {
+      background: rgba(22, 163, 74, 0.16);
+      color: #22c55e;
+    }
+
+    .status-ocupado {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+    }
+
+    .status-pausado {
+      background: rgba(245, 185, 33, 0.18);
+      color: #fbbf24;
+    }
+
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stamp-circle {
+      aspect-ratio: 1;
+      border-radius: 999px;
+      border: 2px dashed var(--border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .stamp-circle.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .stamp-circle.reward {
+      border-style: solid;
+      border-color: var(--gold);
+      background: rgba(245, 185, 33, 0.2);
+      color: var(--gold);
+    }
+
+    .slots-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .slot-chip {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .slot-chip.selected {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 10px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    .toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      display: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo-badge">✂Y</div>
+        <div>
+          <div class="brand-title">CORTE YA</div>
+          <div id="syncBadge" class="brand-sub">Argentina • Conectando...</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnHombre" class="pill-btn active" onclick="setRubro('hombre')">Hombre</button>
+        <button id="btnMujer" class="pill-btn" onclick="setRubro('mujer')">Mujer</button>
+        <button class="pill-btn" onclick="switchTab('partners')">🏪</button>
+      </div>
+    </header>
+
+    <!-- PANTALLA DE INGRESO RÁPIDO -->
+    <section id="authCard" class="card">
+      <h1 class="h1">Reservá al instante y sumá 50% OFF</h1>
+      <p class="muted">Ingresá solo con tu nombre y WhatsApp. Cada 6 visitas tenés 50% de descuento en tu servicio.</p>
+
+      <div class="field">
+        <label for="inputNombre">Tu nombre</label>
+        <input id="inputNombre" type="text" placeholder="Ej: Lucas" />
+      </div>
+
+      <div class="field">
+        <label for="inputTelefono">Número de WhatsApp (Argentina)</label>
+        <input id="inputTelefono" type="tel" placeholder="Ej: 3462551122" />
+      </div>
+
+      <button class="btn-primary" onclick="ingresarCliente()">Entrar a CORTE YA</button>
+    </section>
+
+    <!-- APP PRINCIPAL -->
+    <main id="mainApp" class="hidden">
+      <!-- TAB 1: EXPLORAR LOCALES -->
+      <section id="tabExplorar">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <h2 class="h2" id="saludoCliente">¡Hola!</h2>
+              <p class="muted">Elegí ciudad y reservá tu turno sin esperas.</p>
+            </div>
+            <select id="filtroCiudad" onchange="renderLocales()" style="width:auto; padding:8px 10px; border-radius:10px; border:1px solid var(--border); background:var(--card-soft); color:var(--text); font-weight:700;">
+              <option value="Venado Tuerto">Venado Tuerto</option>
+              <option value="CABA">CABA</option>
+              <option value="TODAS">Toda Argentina</option>
+            </select>
+          </div>
+          <div id="listaLocales"></div>
+        </div>
+
+        <!-- PANEL DE RESERVA -->
+        <div id="reservaBox" class="card hidden">
+          <h2 class="h2" id="reservaTitulo">Reservar turno</h2>
+          <p class="muted" id="reservaSubtitulo"></p>
+
+          <div class="field">
+            <label for="selectServicio">Servicio</label>
+            <select id="selectServicio" onchange="actualizarResumenReserva()"></select>
+          </div>
+
+          <div class="field">
+            <label>Día</label>
+            <div class="slots-row" id="diasRow"></div>
+          </div>
+
+          <div class="field">
+            <label>Horario disponible</label>
+            <div class="slots-row" id="horasRow"></div>
+          </div>
+
+          <div id="resumenPrecio" class="card" style="margin-top:12px; padding:12px; background:var(--card-soft);"></div>
+
+          <button class="btn-primary" onclick="confirmarTurno()">Confirmar turno</button>
+          <button class="btn-secondary" onclick="cerrarReserva()">Cancelar</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: TARJETA DE FIDELIDAD -->
+      <section id="tabTarjeta" class="card hidden">
+        <h2 class="h2">Tarjeta Fidelidad: 5 + 1 al 50% OFF</h2>
+        <p class="muted">Con 5 sellos validados por el local, tu 6ta visita tiene 50% OFF automáticamente.</p>
+
+        <div class="stamps-grid" id="stampsGrid"></div>
+        <p id="estadoFidelidadTexto" class="muted" style="margin-top:12px; font-weight:700;"></p>
+
+        <div class="field">
+          <label for="pinCliente">Validar visita con PIN del local (prueba: 1234)</label>
+          <input id="pinCliente" type="text" maxlength="4" placeholder="Ingresá el PIN de 4 dígitos" />
+        </div>
+        <button class="btn-primary" onclick="validarSelloConPin()">Sumar sello con PIN</button>
+      </section>
+
+      <!-- TAB 3: MIS TURNOS -->
+      <section id="tabTurnos" class="card hidden">
+        <h2 class="h2">Mis turnos reservados</h2>
+        <div id="listaTurnosCliente"></div>
+      </section>
+
+      <!-- TAB 4: PANEL PARTNERS / LOCAL -->
+      <section id="tabPartners" class="card hidden">
+        <h2 class="h2">CORTE YA Partners — Panel del Local</h2>
+        <p class="muted">Gestioná disponibilidad, PIN de validación y agenda de clientes.</p>
+
+        <div class="field">
+          <label for="selectLocalPartner">Seleccionar local</label>
+          <select id="selectLocalPartner" onchange="renderPanelPartner()"></select>
+        </div>
+
+        <div id="panelPartnerDetalle" style="margin-top:12px;"></div>
+      </section>
+    </main>
+  </div>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn active" data-tab="explorar" onclick="switchTab('explorar')">✂️<span>Locales</span></button>
+    <button class="nav-btn" data-tab="tarjeta" onclick="switchTab('tarjeta')">🎟️<span>Mi Tarjeta</span></button>
+    <button class="nav-btn" data-tab="turnos" onclick="switchTab('turnos')">📅<span>Turnos</span></button>
+    <button class="nav-btn" data-tab="partners" onclick="switchTab('partners')">🏪<span>Partners</span></button>
+  </nav>
+
+  <script>
+    const SUPABASE_URL = 'https://sjfjdvaypqabgjvwfwvt.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_NJojszgxWjD-6akqZaH6pg_KhGMV_W0';
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const FALLBACK_LOCALES = [
+      { id: 'cachivache', nombre: 'Cachivache Barber', rubro: 'hombre', ciudad: 'Venado Tuerto', provincia: 'Santa Fe', direccion: 'Cabral 1405, Venado Tuerto', rating: '4.9', libre: true, pin: '1234', suscripcion_activa: true },
+      { id: 'urbano', nombre: 'Distrito Urbano Barbería', rubro: 'hombre', ciudad: 'Venado Tuerto', provincia: 'Santa Fe', direccion: 'Belgrano 640, Venado Tuerto', rating: '4.8', libre: false, pin: '4580', suscripcion_activa: true },
+      { id: 'aura', nombre: 'Aura Beauty & Hair Studio', rubro: 'mujer', ciudad: 'Venado Tuerto', provincia: 'Santa Fe', direccion: 'San Martín 820, Venado Tuerto', rating: '4.9', libre: true, pin: '7721', suscripcion_activa: true },
+      { id: 'palermo', nombre: 'Palermo Club Barber', rubro: 'hombre', ciudad: 'CABA', provincia: 'Buenos Aires', direccion: 'Gorriti 4820, Palermo', rating: '4.9', libre: true, pin: '9090', suscripcion_activa: true }
+    ];
+
+    const FALLBACK_SERVICIOS = [
+      { id: 's1', local_id: 'cachivache', nombre: 'Corte Clásico / Fade', duracion: '30 min', precio: 8500 },
+      { id: 's2', local_id: 'cachivache', nombre: 'Corte Fade + Barba', duracion: '45 min', precio: 11000 },
+      { id: 's3', local_id: 'cachivache', nombre: 'Barba + Toalla Caliente', duracion: '25 min', precio: 5500 },
+      { id: 's4', local_id: 'urbano', nombre: 'Low Fade / Taper', duracion: '35 min', precio: 8000 },
+      { id: 'm1', local_id: 'aura', nombre: 'Corte + Brushing + Nutrición', duracion: '60 min', precio: 14000 },
+      { id: 'm2', local_id: 'aura', nombre: 'Esmaltado Semipermanente', duracion: '45 min', precio: 9500 },
+      { id: 'c1', local_id: 'palermo', nombre: 'Corte & Estilo Urbano', duracion: '35 min', precio: 12000 }
+    ];
+
+    const HORAS_DISPONIBLES = ['09:30', '10:30', '11:30', '16:00', '17:30', '19:00'];
+
+    let state = {
+      rubro: localStorage.getItem('corteya_rubro') || 'hombre',
+      cliente: JSON.parse(localStorage.getItem('corteya_cliente') || 'null'),
+      locales: [...FALLBACK_LOCALES],
+      servicios: [...FALLBACK_SERVICIOS],
+      turnos: JSON.parse(localStorage.getItem('corteya_turnos') || '[]'),
+      sellos: JSON.parse(localStorage.getItem('corteya_sellos') || '{"hombre":0,"mujer":0}'),
+      localSeleccionado: null,
+      diaSeleccionado: null,
+      horaSeleccionada: null
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function formatARS(n) {
+      return '$' + Number(n || 0).toLocaleString('es-AR');
+    }
+
+    function setRubro(rubro) {
+      state.rubro = rubro;
+      localStorage.setItem('corteya_rubro', rubro);
+      document.body.classList.toggle('mode-mujer', rubro === 'mujer');
+      document.getElementById('btnHombre').classList.toggle('active', rubro === 'hombre');
+      document.getElementById('btnMujer').classList.toggle('active', rubro === 'mujer');
+      renderLocales();
+      renderTarjeta();
+      if (state.localSeleccionado) actualizarResumenReserva();
+    }
+
+    async function cargarDatosSupabase() {
+      const badge = document.getElementById('syncBadge');
+      if (!sb) {
+        badge.textContent = 'Argentina • Modo local';
+        return;
+      }
+      try {
+        const [{ data: locData }, { data: srvData }, { data: trnData }] = await Promise.all([
+          sb.from('locales').select('*'),
+          sb.from('servicios').select('*'),
+          sb.from('turnos').select('*').order('id', { ascending: false })
+        ]);
+        if (locData && locData.length) state.locales = locData;
+        if (srvData && srvData.length) state.servicios = srvData;
+        if (trnData && trnData.length) {
+          state.turnos = trnData;
+          localStorage.setItem('corteya_turnos', JSON.stringify(state.turnos));
+        }
+        badge.textContent = 'Argentina • Supabase activo';
+      } catch (e) {
+        badge.textContent = 'Argentina • Respaldo local';
+      }
+      renderLocales();
+      renderSelectPartners();
+      renderTurnosCliente();
+    }
+
+    function ingresarCliente() {
+      const nombre = document.getElementById('inputNombre').value.trim();
+      const telefono = document.getElementById('inputTelefono').value.trim().replace(/\D/g, '');
+      if (!nombre || telefono.length < 7) {
+        showToast('Ingresá tu nombre y WhatsApp válido');
+        return;
+      }
+      state.cliente = { nombre, telefono };
+      localStorage.setItem('corteya_cliente', JSON.stringify(state.cliente));
+      sincronizarFidelidad();
+      iniciarApp();
+    }
+
+    async function sincronizarFidelidad() {
+      if (!sb || !state.cliente) return;
+      try {
+        const { data } = await sb
+          .from('fidelidad')
+          .select('*')
+          .eq('telefono', state.cliente.telefono);
+        if (data && data.length) {
+          data.forEach(row => {
+            state.sellos[row.rubro] = Number(row.sellos || 0);
+          });
+          localStorage.setItem('corteya_sellos', JSON.stringify(state.sellos));
+          renderTarjeta();
+        }
+      } catch (_) {}
+    }
+
+    function iniciarApp() {
+      document.getElementById('authCard').classList.add('hidden');
+      document.getElementById('mainApp').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('saludoCliente').textContent = `¡Hola, ${state.cliente.nombre}!`;
+      renderLocales();
+      renderTarjeta();
+      renderTurnosCliente();
+      renderSelectPartners();
+    }
+
+    function switchTab(tab) {
+      ['explorar', 'tarjeta', 'turnos', 'partners'].forEach(t => {
+        const mapId = {
+          explorar: 'tabExplorar',
+          tarjeta: 'tabTarjeta',
+          turnos: 'tabTurnos',
+          partners: 'tabPartners'
+        };
+        document.getElementById(mapId[t]).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'tarjeta') renderTarjeta();
+      if (tab === 'turnos') renderTurnosCliente();
+      if (tab === 'partners') renderPanelPartner();
+    }
+
+    function renderLocales() {
+      const box = document.getElementById('listaLocales');
+      if (!box) return;
+      const ciudad = document.getElementById('filtroCiudad')?.value || 'Venado Tuerto';
+      const filtrados = state.locales.filter(l => {
+        const matchRubro = l.rubro === state.rubro;
+        const matchCiudad = ciudad === 'TODAS' || l.ciudad === ciudad;
+        return matchRubro && matchCiudad;
+      });
+
+      if (!filtrados.length) {
+        box.innerHTML = `<p class="muted" style="margin-top:12px;">No hay locales cargados en este filtro todavía. Probá cambiar de ciudad o rubro.</p>`;
+        return;
+      }
+
+      box.innerHTML = filtrados.map(l => {
+        let estadoHtml = `<span class="status-tag status-ocupado">Ocupado</span>`;
+        if (!l.suscripcion_activa) {
+          estadoHtml = `<span class="status-tag status-pausado">Pausado</span>`;
+        } else if (l.libre) {
+          estadoHtml = `<span class="status-tag status-libre">Libre ahora</span>`;
+        }
+
+        const disabled = !l.suscripcion_activa;
+        return `
+          <div class="local-item">
+            <div class="local-head">
+              <div>
+                <strong>${l.nombre}</strong> ★ ${l.rating || '4.9'}
+                <div class="muted">${l.direccion} • ${l.ciudad}</div>
+              </div>
+              ${estadoHtml}
+            </div>
+            <button class="btn-primary" style="margin-top:10px; padding:10px;" ${disabled ? 'disabled' : ''} onclick="abrirReserva('${l.id}')">
+              ${disabled ? 'Local pausado' : 'Reservar turno'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function abrirReserva(localId) {
+      const local = state.locales.find(x => x.id === localId);
+      if (!local) return;
+      state.localSeleccionado = local;
+
+      const serviciosLocal = state.servicios.filter(s => s.local_id === local.id);
+      const listaSrv = serviciosLocal.length ? serviciosLocal : [
+        { id: 'def', local_id: local.id, nombre: 'Servicio General', duracion: '30 min', precio: 9000 }
+      ];
+
+      const sel = document.getElementById('selectServicio');
+      sel.innerHTML = listaSrv.map(s => `<option value="${s.id}" data-precio="${s.precio}" data-nombre="${s.nombre}">${s.nombre} (${s.duracion}) — ${formatARS(s.precio)}</option>`).join('');
+
+      const hoy = new Date();
+      const dias = [0, 1, 2].map(offset => {
+        const d = new Date(hoy);
+        d.setDate(hoy.getDate() + offset);
+        const label = offset === 0 ? 'Hoy' : offset === 1 ? 'Mañana' : d.toLocaleDateString('es-AR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+        const iso = d.toISOString().slice(0, 10);
+        return { label, iso };
+      });
+
+      state.diaSeleccionado = dias[0].iso;
+      state.horaSeleccionada = HORAS_DISPONIBLES[0];
+
+      document.getElementById('reservaTitulo').textContent = `Reservar en ${local.nombre}`;
+      document.getElementById('reservaSubtitulo').textContent = local.direccion;
+
+      document.getElementById('diasRow').innerHTML = dias.map(d => `
+        <button type="button" class="slot-chip ${d.iso === state.diaSeleccionado ? 'selected' : ''}" onclick="seleccionarDia('${d.iso}', this)">${d.label}</button>
+      `).join('');
+
+      document.getElementById('horasRow').innerHTML = HORAS_DISPONIBLES.map(h => `
+        <button type="button" class="slot-chip ${h === state.horaSeleccionada ? 'selected' : ''}" onclick="seleccionarHora('${h}', this)">${h}</button>
+      `).join('');
+
+      actualizarResumenReserva();
+      document.getElementById('reservaBox').classList.remove('hidden');
+      document.getElementById('reservaBox').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function seleccionarDia(iso, el) {
+      state.diaSeleccionado = iso;
+      document.querySelectorAll('#diasRow .slot-chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function seleccionarHora(hora, el) {
+      state.horaSeleccionada = hora;
+      document.querySelectorAll('#horasRow .slot-chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function actualizarResumenReserva() {
+      const sel = document.getElementById('selectServicio');
+      const opt = sel.options[sel.selectedIndex];
+      const precioBase = Number(opt?.dataset.precio || 8500);
+      const sellosActuales = Number(state.sellos[state.rubro] || 0);
+      const aplicaPromo = sellosActuales >= 5;
+      const precioFinal = aplicaPromo ? Math.round(precioBase * 0.5) : precioBase;
+
+      document.getElementById('resumenPrecio').innerHTML = aplicaPromo
+        ? `<div>🎉 <strong>50% OFF aplicado (6ta visita)</strong></div><div>Antes: <del>${formatARS(precioBase)}</del> → <strong>Pagás: ${formatARS(precioFinal)}</strong></div>`
+        : `<div>Total estimado: <strong>${formatARS(precioFinal)}</strong> (Sellos: ${sellosActuales}/5)</div>`;
+    }
+
+    async function confirmarTurno() {
+      if (!state.cliente) {
+        showToast('Primero ingresá tu nombre y WhatsApp');
+        return;
+      }
+      const local = state.localSeleccionado;
+      const sel = document.getElementById('selectServicio');
+      const opt = sel.options[sel.selectedIndex];
+      const precioBase = Number(opt?.dataset.precio || 8500);
+      const sellosActuales = Number(state.sellos[state.rubro] || 0);
+      const conDescuento = sellosActuales >= 5;
+      const precioFinal = conDescuento ? Math.round(precioBase * 0.5) : precioBase;
+
+      const nuevoTurno = {
+        local_id: local.id,
+        nombre_local: local.nombre,
+        cliente_nombre: state.cliente.nombre,
+        cliente_telefono: state.cliente.telefono,
+        servicio: opt?.dataset.nombre || 'Servicio',
+        fecha: state.diaSeleccionado,
+        hora: state.horaSeleccionada,
+        precio: precioFinal,
+        con_descuento: conDescuento,
+        estado: 'Confirmado'
+      };
+
+      if (conDescuento) {
+        state.sellos[state.rubro] = 0;
+        localStorage.setItem('corteya_sellos', JSON.stringify(state.sellos));
+        renderTarjeta();
+      }
+
+      state.turnos.unshift({ id: Date.now(), ...nuevoTurno });
+      localStorage.setItem('corteya_turnos', JSON.stringify(state.turnos));
+
+      if (sb) {
+        try {
+          await sb.from('turnos').insert([nuevoTurno]);
+          if (conDescuento) {
+            await sb.from('fidelidad').upsert({
+              telefono: state.cliente.telefono,
+              rubro: state.rubro,
+              sellos: 0,
+              actualizado_en: new Date().toISOString()
+            }, { onConflict: 'telefono,rubro' });
+          }
+        } catch (_) {}
+      }
+
+      cerrarReserva();
+      renderTurnosCliente();
+      showToast('¡Turno confirmado!');
+      switchTab('turnos');
+    }
+
+    function cerrarReserva() {
+      document.getElementById('reservaBox').classList.add('hidden');
+      state.localSeleccionado = null;
+    }
+
+    function renderTarjeta() {
+      const grid = document.getElementById('stampsGrid');
+      if (!grid) return;
+      const sellos = Number(state.sellos[state.rubro] || 0);
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<div class="stamp-circle ${i <= sellos ? 'filled' : ''}">${i <= sellos ? '✓' : i}</div>`;
+      }
+      html += `<div class="stamp-circle reward ${sellos >= 5 ? 'filled' : ''}">50%</div>`;
+      grid.innerHTML = html;
+
+      const txt = document.getElementById('estadoFidelidadTexto');
+      if (sellos >= 5) {
+        txt.textContent = '¡Tenés 5/5 sellos! Tu próximo turno tiene 50% OFF automático.';
+      } else {
+        txt.textContent = `Tenés ${sellos}/5 sellos en ${state.rubro === 'hombre' ? 'Barbería' : 'Peluquería y Estética'}. Te faltan ${5 - sellos} para el 50% OFF.`;
+      }
+    }
+
+    async function validarSelloConPin() {
+      const pinIngresado = document.getElementById('pinCliente').value.trim();
+      const pinesValidos = state.locales.map(l => String(l.pin));
+      if (!pinesValidos.includes(pinIngresado)) {
+        showToast('PIN incorrecto. Probá con 1234');
+        return;
+      }
+      const actual = Number(state.sellos[state.rubro] || 0);
+      const nuevo = Math.min(5, actual + 1);
+      state.sellos[state.rubro] = nuevo;
+      localStorage.setItem('corteya_sellos', JSON.stringify(state.sellos));
+      document.getElementById('pinCliente').value = '';
+      renderTarjeta();
+      showToast(nuevo === 5 ? '¡5/5 sellos! Desbloqueaste 50% OFF' : `¡Sello sumado! (${nuevo}/5)`);
+
+      if (sb && state.cliente) {
+        try {
+          await sb.from('fidelidad').upsert({
+            telefono: state.cliente.telefono,
+            rubro: state.rubro,
+            sellos: nuevo,
+            actualizado_en: new Date().toISOString()
+          }, { onConflict: 'telefono,rubro' });
+        } catch (_) {}
+      }
+    }
+
+    function renderTurnosCliente() {
+      const box = document.getElementById('listaTurnosCliente');
+      if (!box) return;
+      const mios = state.cliente
+        ? state.turnos.filter(t => String(t.cliente_telefono) === String(state.cliente.telefono))
+        : state.turnos;
+
+      if (!mios.length) {
+        box.innerHTML = `<p class="muted" style="margin-top:10px;">Todavía no tenés turnos reservados.</p>`;
+        return;
+      }
+
+      box.innerHTML = mios.map(t => `
+        <div class="local-item">
+          <strong>${t.nombre_local}</strong> — ${t.servicio}
+          <div class="muted">${t.fecha} a las ${t.hora} • ${formatARS(t.precio)} ${t.con_descuento ? '(50% OFF)' : ''}</div>
+          <div style="margin-top:6px;"><span class="status-tag status-libre">${t.estado || 'Confirmado'}</span></div>
+        </div>
+      `).join('');
+    }
+
+    function renderSelectPartners() {
+      const sel = document.getElementById('selectLocalPartner');
+      if (!sel) return;
+      sel.innerHTML = state.locales.map(l => `<option value="${l.id}">${l.nombre} (${l.ciudad})</option>`).join('');
+      renderPanelPartner();
+    }
+
+    function renderPanelPartner() {
+      const sel = document.getElementById('selectLocalPartner');
+      const det = document.getElementById('panelPartnerDetalle');
+      if (!sel || !det) return;
+      const local = state.locales.find(l => l.id === sel.value) || state.locales[0];
+      if (!local) return;
+
+      const turnosLocal = state.turnos.filter(t => t.local_id === local.id);
+      det.innerHTML = `
+        <div class="local-item">
+          <div><strong>PIN de validación del local:</strong> ${local.pin}</div>
+          <div class="muted" style="margin-top:4px;">Turnos registrados: ${turnosLocal.length} • Estado actual: ${local.libre ? 'Libre' : 'Ocupado'}</div>
+          <button class="btn-primary" style="margin-top:10px;" onclick="toggleEstadoLocal('${local.id}')">
+            Cambiar a ${local.libre ? 'Ocupado' : 'Libre'}
+          </button>
+        </div>
+      `;
+    }
+
+    async function toggleEstadoLocal(localId) {
+      const local = state.locales.find(l => l.id === localId);
+      if (!local) return;
+      local.libre = !local.libre;
+      renderLocales();
+      renderPanelPartner();
+      showToast(`Estado actualizado a ${local.libre ? 'Libre' : 'Ocupado'}`);
+
+      if (sb) {
+        try {
+          await sb.from('locales').update({ libre: local.libre }).eq('id', local.id);
+        } catch (_) {}
+      }
+    }
+
+    setRubro(state.rubro);
+    if (state.cliente) {
+      iniciarApp();
+    }
+    cargarDatosSupabase();
+  </script>
+</body>
+</html>
