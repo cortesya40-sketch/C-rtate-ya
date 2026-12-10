@@ -86,6 +86,16 @@
     .form-section.active { display: block; }
     .form-shell { max-width: 760px; margin: 0 auto; background: white; border: 1px solid var(--line); border-radius: 22px; padding: 30px; box-shadow: var(--shadow); }
     .form-intro { margin-bottom: 24px; }
+    .auth-panel { border: 1px solid var(--line); border-radius: 15px; padding: 18px; margin-bottom: 20px; background: #fcfdfc; }
+    .auth-panel h3 { margin: 0 0 7px; font-size: 16px; }
+    .auth-panel p { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 0 0 15px; }
+    .auth-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .auth-fields .field.full { grid-column: 1/-1; }
+    .auth-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 14px; }
+    .status-message { margin-top: 12px; font-size: 12px; line-height: 1.6; color: var(--green-dark); }
+    .account-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--green-soft); margin-bottom: 18px; font-size: 12px; }
+    .account-bar strong { color: var(--green-dark); }
+    @media (max-width: 760px) { .auth-fields { grid-template-columns: 1fr; } .auth-fields .field.full { grid-column: auto; } }
     .form-intro h2 { margin-bottom: 7px; }
     .form-intro p { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -208,25 +218,60 @@
           <div class="form-intro">
             <span class="kicker">Comunidad profesional</span>
             <h2 id="registroTitulo">Prepará tu inscripción</h2>
-            <p>Este formulario muestra los datos que vamos a necesitar para dar de alta tu perfil. Todavía no envía ni guarda información: la conexión segura con Supabase se implementará en la siguiente etapa.</p>
+            <p>Creá tu cuenta o iniciá sesión para presentar tu solicitud profesional. Tu perfil quedará pendiente de revisión hasta que sea aprobado.</p>
           </div>
-          <form id="professionalForm">
+          <section class="auth-panel" id="authPanel">
+            <div id="authChoice">
+              <h3>Ingresá a CÓRTAME YA</h3>
+              <p>Necesitás una cuenta para enviar tu solicitud profesional.</p>
+              <div class="auth-actions">
+                <button class="btn btn-primary" type="button" onclick="mostrarRegistroCuenta()">Crear una cuenta</button>
+                <button class="btn btn-outline" type="button" onclick="mostrarLogin()">Ya tengo una cuenta</button>
+              </div>
+            </div>
+            <form id="signupForm" class="hidden">
+              <h3>Crear cuenta profesional</h3>
+              <p>Usá un correo válido. Te enviaremos un enlace para confirmar tu dirección.</p>
+              <div class="auth-fields">
+                <div class="field"><label for="signupName">Nombre y apellido</label><input id="signupName" autocomplete="name" required></div>
+                <div class="field"><label for="signupPhone">WhatsApp</label><input id="signupPhone" type="tel" autocomplete="tel" required></div>
+                <div class="field full"><label for="signupEmail">Correo electrónico</label><input id="signupEmail" type="email" autocomplete="email" required></div>
+                <div class="field full"><label for="signupPassword">Contraseña (mínimo 8 caracteres)</label><input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required></div>
+              </div>
+              <div class="auth-actions"><button class="btn btn-primary" type="submit">Crear cuenta</button><button class="btn btn-outline" type="button" onclick="mostrarLogin()">Ya tengo cuenta</button></div>
+              <div class="status-message" id="signupMessage" role="status"></div>
+            </form>
+            <form id="loginForm" class="hidden">
+              <h3>Iniciar sesión</h3>
+              <p>Ingresá con el correo y la contraseña de tu cuenta.</p>
+              <div class="auth-fields">
+                <div class="field full"><label for="loginEmail">Correo electrónico</label><input id="loginEmail" type="email" autocomplete="email" required></div>
+                <div class="field full"><label for="loginPassword">Contraseña</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+              </div>
+              <div class="auth-actions"><button class="btn btn-primary" type="submit">Ingresar</button><button class="btn btn-outline" type="button" onclick="mostrarRegistroCuenta()">Crear cuenta</button></div>
+              <div class="status-message" id="loginMessage" role="status"></div>
+            </form>
+          </section>
+          <div id="accountBar" class="account-bar hidden"><span>Sesión iniciada: <strong id="accountEmail"></strong></span><button class="btn btn-outline" type="button" onclick="cerrarSesion()">Cerrar sesión</button></div>
+          <div id="applicationMessage" class="notice hidden" role="status"></div>
+          <form id="professionalForm" class="hidden">
             <div class="form-grid">
               <div class="field"><label for="nombreProfesional">Nombre y apellido</label><input id="nombreProfesional" name="nombre" autocomplete="name" placeholder="Tu nombre completo" required></div>
-              <div class="field"><label for="nombreNegocio">Nombre del negocio o perfil</label><input id="nombreNegocio" name="negocio" placeholder="Cómo te van a encontrar" required></div>
-              <div class="field"><label for="emailProfesional">Correo electrónico</label><input id="emailProfesional" name="email" type="email" autocomplete="email" placeholder="nombre@correo.com" required></div>
-              <div class="field"><label for="telefonoProfesional">WhatsApp</label><input id="telefonoProfesional" name="telefono" type="tel" autocomplete="tel" placeholder="Código de área + número" required></div>
-              <div class="field"><label for="rubroProfesional">Rubro principal</label><select id="rubroProfesional" name="rubro" required><option value="">Seleccioná una opción</option><option>Barbería</option><option>Peluquería</option><option>Estética</option></select></div>
-              <div class="field"><label for="publicoProfesional">Público al que atendés</label><select id="publicoProfesional" name="publico" required><option value="">Seleccioná una opción</option><option>Hombres</option><option>Mujeres</option><option>Ambos</option></select></div>
+              <div class="field"><label for="telefonoProfesional">WhatsApp de contacto</label><input id="telefonoProfesional" name="telefono" type="tel" autocomplete="tel" placeholder="Código de área + número" required></div>
+              <div class="field full"><label for="nombreNegocio">Nombre del negocio o perfil</label><input id="nombreNegocio" name="negocio" placeholder="Cómo te van a encontrar" required></div>
+              <div class="field"><label for="rubroProfesional">Tipo de negocio</label><select id="rubroProfesional" name="tipo_negocio" required><option value="">Seleccioná una opción</option><option value="barberia">Barbería</option><option value="peluqueria">Peluquería</option><option value="estetica">Estética</option></select></div>
+              <div class="field"><label for="publicoProfesional">Público al que atendés</label><select id="publicoProfesional" name="rubro" required><option value="">Seleccioná una opción</option><option value="hombre">Hombres</option><option value="mujer">Mujeres</option><option value="ambos">Ambos</option></select></div>
+              <div class="field"><label for="ciudadProfesional">Ciudad</label><input id="ciudadProfesional" name="ciudad" autocomplete="address-level2" placeholder="Tu ciudad" required></div>
+              <div class="field"><label for="provinciaProfesional">Provincia</label><input id="provinciaProfesional" name="provincia" autocomplete="address-level1" placeholder="Tu provincia" required></div>
               <div class="field full"><label for="modalidadAtencion">¿Cómo atendés a tus clientes?</label><select id="modalidadAtencion" name="modalidad" required onchange="actualizarCamposModalidad()"><option value="">Seleccioná una modalidad</option><option value="local">En mi local o establecimiento</option><option value="domicilio">A domicilio: voy hasta el cliente</option><option value="ambas">Ambas modalidades</option></select></div>
               <div class="field full hidden" id="direccionWrap"><label for="direccionLocal">Dirección del establecimiento</label><input id="direccionLocal" name="direccion" placeholder="Calle, número y localidad"><span class="help">Solo se solicitará si atendés en un establecimiento. La dirección particular de quienes trabajan exclusivamente a domicilio no se publica.</span></div>
               <div class="field full hidden" id="zonasWrap"><label for="zonasCobertura">Localidades, barrios o zonas donde trabajás a domicilio</label><textarea id="zonasCobertura" name="zonas" placeholder="Ej.: Venado Tuerto, zona centro, San Eduardo..."></textarea><span class="help">Indicá las zonas que cubrís. No necesitamos tu dirección particular.</span></div>
               <div class="field full"><label for="descripcionProfesional">Contanos brevemente sobre tus servicios</label><textarea id="descripcionProfesional" name="descripcion" placeholder="Qué servicios ofrecés, especialidades y cualquier dato importante."></textarea></div>
             </div>
-            <div class="notice"><strong>Privacidad:</strong> si trabajás únicamente a domicilio, tu dirección particular no se mostrará. En el perfil público se informarán solamente las localidades o zonas de cobertura.</div>
+            <div class="notice"><strong>Privacidad:</strong> si trabajás únicamente a domicilio, no guardamos ni publicamos tu dirección particular. En el perfil público se informarán solamente las localidades o zonas de cobertura.</div>
             <div class="form-actions">
               <button class="btn btn-outline" type="button" onclick="cerrarFormulario()">Volver</button>
-              <button class="btn btn-primary" type="button" onclick="mostrarAviso('El envío de solicitudes se activará cuando conectemos este formulario con Supabase. Tus datos no se guardaron.')">Continuar próximamente</button>
+              <button class="btn btn-primary" type="submit">Enviar solicitud profesional</button>
             </div>
           </form>
         </div>
@@ -238,7 +283,23 @@
     <div class="wrap footer-inner"><strong>CÓRTAME YA</strong><span>Conectando personas con profesionales.</span><span>© 2026 CÓRTAME YA</span></div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://sjfjdvaypqabgjvwfwvt.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NJojszgxWjD-6akqZaH6pg_KhGMV_W0";
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    let currentUser = null;
+
+    function mostrarRegistroCuenta() {
+      document.getElementById('authChoice').classList.add('hidden');
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('signupForm').classList.remove('hidden');
+    }
+    function mostrarLogin() {
+      document.getElementById('authChoice').classList.add('hidden');
+      document.getElementById('signupForm').classList.add('hidden');
+      document.getElementById('loginForm').classList.remove('hidden');
+    }
     function mostrarAviso(mensaje) {
       window.alert(mensaje);
     }
@@ -260,10 +321,163 @@
       document.getElementById('direccionLocal').required = requiereLocal;
       document.getElementById('zonasCobertura').required = requiereDomicilio;
     }
-    document.getElementById('professionalForm').addEventListener('submit', function(event) {
+    function mostrarEstado(id, mensaje) {
+      const el = document.getElementById(id);
+      el.textContent = mensaje;
+    }
+
+    function actualizarVistaSesion(user) {
+      currentUser = user || null;
+      const authPanel = document.getElementById('authPanel');
+      const accountBar = document.getElementById('accountBar');
+      const professionalForm = document.getElementById('professionalForm');
+      if (currentUser) {
+        authPanel.classList.add('hidden');
+        accountBar.classList.remove('hidden');
+        professionalForm.classList.remove('hidden');
+        document.getElementById('accountEmail').textContent = currentUser.email || 'Cuenta activa';
+        const metadata = currentUser.user_metadata || {};
+        document.getElementById('nombreProfesional').value = metadata.full_name || metadata.name || '';
+        document.getElementById('telefonoProfesional').value = metadata.phone || '';
+        cargarEstadoSolicitud();
+      } else {
+        authPanel.classList.remove('hidden');
+        accountBar.classList.add('hidden');
+        professionalForm.classList.add('hidden');
+        document.getElementById('applicationMessage').classList.add('hidden');
+      }
+    }
+
+    async function cargarEstadoSolicitud() {
+      if (!currentUser) return;
+      const { data, error } = await supabaseClient
+        .from('solicitudes_profesionales')
+        .select('estado, nombre_negocio, motivo_rechazo')
+        .eq('usuario_id', currentUser.id)
+        .order('creado_en', { ascending: false })
+        .limit(1);
+      const box = document.getElementById('applicationMessage');
+      if (error) {
+        box.textContent = 'No pudimos consultar el estado de tu solicitud. Podés completar el formulario y volver a intentar.';
+        box.classList.remove('hidden');
+        return;
+      }
+      if (data && data.length) {
+        const solicitud = data[0];
+        box.classList.remove('hidden');
+        if (solicitud.estado === 'pending') {
+          box.textContent = 'Tu solicitud para "' + solicitud.nombre_negocio + '" está pendiente de revisión. Te avisaremos cuando sea evaluada.';
+          document.getElementById('professionalForm').classList.add('hidden');
+        } else if (solicitud.estado === 'approved') {
+          box.textContent = 'Tu solicitud para "' + solicitud.nombre_negocio + '" fue aprobada. Próximamente vas a poder acceder a tu espacio profesional.';
+          document.getElementById('professionalForm').classList.add('hidden');
+        } else {
+          box.textContent = 'Tu solicitud anterior fue rechazada. Motivo: ' + (solicitud.motivo_rechazo || 'No se indicó un motivo.') + ' Podés corregir los datos y volver a enviarla.';
+          document.getElementById('professionalForm').classList.remove('hidden');
+        }
+      } else {
+        box.classList.add('hidden');
+        document.getElementById('professionalForm').classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('signupForm').addEventListener('submit', async function(event) {
       event.preventDefault();
-      mostrarAviso('El envío todavía no está habilitado. Tus datos no se guardaron.');
+      const button = this.querySelector('button[type="submit"]');
+      button.disabled = true;
+      mostrarEstado('signupMessage', 'Creando tu cuenta...');
+      const fullName = document.getElementById('signupName').value.trim();
+      const phone = document.getElementById('signupPhone').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const { data, error } = await supabaseClient.auth.signUp({
+        email, password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: { full_name: fullName, phone }
+        }
+      });
+      button.disabled = false;
+      if (error) {
+        mostrarEstado('signupMessage', error.message);
+        return;
+      }
+      if (data.session) {
+        mostrarEstado('signupMessage', 'Cuenta creada. Ya podés completar tu solicitud.');
+        actualizarVistaSesion(data.user);
+      } else {
+        mostrarEstado('signupMessage', 'Te enviamos un correo de confirmación. Abrilo y confirmá tu dirección; después volvé a esta página e iniciá sesión.');
+        document.getElementById('signupForm').classList.add('hidden');
+        document.getElementById('loginForm').classList.remove('hidden');
+      }
     });
+
+    document.getElementById('loginForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      const button = this.querySelector('button[type="submit"]');
+      button.disabled = true;
+      mostrarEstado('loginMessage', 'Verificando tus datos...');
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      button.disabled = false;
+      if (error) {
+        mostrarEstado('loginMessage', error.message);
+        return;
+      }
+      mostrarEstado('loginMessage', 'Sesión iniciada correctamente.');
+      actualizarVistaSesion(data.user);
+    });
+
+    async function cerrarSesion() {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) mostrarAviso(error.message);
+      else actualizarVistaSesion(null);
+    }
+
+    document.getElementById('professionalForm').addEventListener('submit', async function(event) {
+      event.preventDefault();
+      if (!currentUser) {
+        mostrarAviso('Primero tenés que iniciar sesión.');
+        return;
+      }
+      if (!this.reportValidity()) return;
+      const button = this.querySelector('button[type="submit"]');
+      button.disabled = true;
+      button.textContent = 'Enviando solicitud...';
+      const modalidad = document.getElementById('modalidadAtencion').value;
+      const requiereLocal = modalidad === 'local' || modalidad === 'ambas';
+      const requiereDomicilio = modalidad === 'domicilio' || modalidad === 'ambas';
+      const zonas = requiereDomicilio
+        ? document.getElementById('zonasCobertura').value.split(/[,;\\n]+/).map(z => z.trim()).filter(Boolean)
+        : [];
+      const solicitud = {
+        usuario_id: currentUser.id,
+        nombre_negocio: document.getElementById('nombreNegocio').value.trim(),
+        tipo_negocio: document.getElementById('rubroProfesional').value,
+        rubro: document.getElementById('publicoProfesional').value,
+        ciudad: document.getElementById('ciudadProfesional').value.trim(),
+        provincia: document.getElementById('provinciaProfesional').value.trim(),
+        direccion: requiereLocal ? document.getElementById('direccionLocal').value.trim() : null,
+        telefono_contacto: document.getElementById('telefonoProfesional').value.trim(),
+        descripcion: document.getElementById('descripcionProfesional').value.trim() || null,
+        modalidad_atencion: modalidad,
+        zonas_cobertura: zonas
+      };
+      const { error } = await supabaseClient.from('solicitudes_profesionales').insert(solicitud);
+      button.disabled = false;
+      button.textContent = 'Enviar solicitud profesional';
+      if (error) {
+        mostrarAviso('No pudimos enviar tu solicitud: ' + error.message);
+        return;
+      }
+      document.getElementById('applicationMessage').textContent = '¡Solicitud enviada! Quedó pendiente de revisión. Te avisaremos cuando sea evaluada.';
+      document.getElementById('applicationMessage').classList.remove('hidden');
+      this.classList.add('hidden');
+    });
+
+    supabaseClient.auth.getSession().then(({ data }) => actualizarVistaSesion(data.session ? data.session.user : null));
+    supabaseClient.auth.onAuthStateChange((_event, session) => actualizarVistaSesion(session ? session.user : null));
   </script>
 </body>
 </html>
