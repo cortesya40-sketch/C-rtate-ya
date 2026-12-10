@@ -251,6 +251,7 @@
               <div class="auth-actions"><button class="btn btn-primary" type="submit">Ingresar</button><button class="btn btn-outline" type="button" onclick="mostrarRegistroCuenta()">Crear cuenta</button></div>
               <div class="status-message" id="loginMessage" role="status"></div>
             </form>
+            <div class="status-message" id="authGlobalMessage" role="status"></div>
           </section>
           <div id="accountBar" class="account-bar hidden"><span>Sesión iniciada: <strong id="accountEmail"></strong></span><button class="btn btn-outline" type="button" onclick="cerrarSesion()">Cerrar sesión</button></div>
           <div id="applicationMessage" class="notice hidden" role="status"></div>
@@ -406,7 +407,8 @@
         mostrarEstado('signupMessage', 'Cuenta creada. Ya podés completar tu solicitud.');
         actualizarVistaSesion(data.user);
       } else {
-        mostrarEstado('signupMessage', 'Te enviamos un correo de confirmación. Abrilo y confirmá tu dirección; después volvé a esta página e iniciá sesión.');
+        document.getElementById('authGlobalMessage').textContent = 'Te enviamos un correo de confirmación. Abrilo y confirmá tu dirección; después volvé a esta página e iniciá sesión.';
+        document.getElementById('authGlobalMessage').classList.remove('hidden');
         document.getElementById('signupForm').classList.add('hidden');
         document.getElementById('loginForm').classList.remove('hidden');
       }
@@ -449,7 +451,7 @@
       const requiereLocal = modalidad === 'local' || modalidad === 'ambas';
       const requiereDomicilio = modalidad === 'domicilio' || modalidad === 'ambas';
       const zonas = requiereDomicilio
-        ? document.getElementById('zonasCobertura').value.split(/[,;\\n]+/).map(z => z.trim()).filter(Boolean)
+        ? document.getElementById('zonasCobertura').value.split(/[,;\n]+/).map(z => z.trim()).filter(Boolean)
         : [];
       const solicitud = {
         usuario_id: currentUser.id,
