@@ -109,6 +109,34 @@
     .notice { background: #f4f8f5; border: 1px solid #e1eee5; color: #53685a; border-radius: 12px; padding: 13px 15px; font-size: 11px; line-height: 1.6; margin-top: 19px; }
     .form-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 23px; flex-wrap: wrap; }
     .hidden { display: none !important; }
+
+    .admin-section { display:none; padding:55px 0 70px; background:#f7faf8; }
+    .admin-section.active { display:block; }
+    .admin-shell { background:#fff; border:1px solid var(--line); border-radius:22px; padding:25px; box-shadow:var(--shadow); }
+    .admin-head { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:20px; }
+    .admin-head h2 { margin:7px 0 4px; }
+    .admin-head p { color:var(--muted); font-size:12px; margin:0; }
+    .admin-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:18px 0 22px; }
+    .admin-stat { border:1px solid var(--line); border-radius:14px; padding:15px; background:#fbfcfb; }
+    .admin-stat span { display:block; color:var(--muted); font-size:11px; }
+    .admin-stat strong { display:block; font-size:25px; margin-top:5px; color:var(--green-dark); }
+    .request-list { display:grid; gap:13px; }
+    .request-card { border:1px solid var(--line); border-radius:15px; padding:17px; }
+    .request-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+    .request-top h3 { margin:0 0 5px; font-size:16px; }
+    .request-meta { color:var(--muted); font-size:11px; line-height:1.6; }
+    .request-details { display:grid; grid-template-columns:1fr 1fr; gap:9px 16px; margin:15px 0; font-size:12px; }
+    .request-details span { color:var(--muted); display:block; font-size:10px; margin-bottom:3px; }
+    .request-details strong { font-weight:600; overflow-wrap:anywhere; }
+    .status-pill { display:inline-flex; border-radius:999px; padding:6px 10px; background:#fff4df; color:#946200; font-size:10px; font-weight:800; text-transform:uppercase; }
+    .status-pill.approved { background:#eaf4ee; color:var(--green-dark); }
+    .status-pill.rejected { background:#fff0ef; color:#a33b32; }
+    .request-actions { display:flex; flex-wrap:wrap; gap:9px; align-items:center; border-top:1px solid var(--line); padding-top:13px; }
+    .request-actions input { flex:1; min-width:180px; min-height:42px; border:1px solid #dfe6e0; border-radius:10px; padding:9px 11px; font-size:12px; }
+    .admin-empty { text-align:center; padding:30px 12px; color:var(--muted); font-size:13px; }
+    .admin-message { color:var(--green-dark); font-size:12px; margin:12px 0; }
+    @media(max-width:760px) { .admin-shell { padding:19px 14px; } .admin-stats { grid-template-columns:1fr 1fr; } .request-details { grid-template-columns:1fr 1fr; } .admin-head .btn { width:100%; } }
+
     .footer { padding: 27px 0; border-top: 1px solid var(--line); color: #818982; font-size: 11px; }
     .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
     .footer strong { color: var(--ink); }
@@ -138,6 +166,7 @@
       <a class="brand" href="#" aria-label="Córtame Ya, inicio">
         <span class="brand-mark">CY</span><span>CÓRTAME <span>YA</span></span>
       </a>
+      <a id="adminNav" class="btn btn-outline hidden" href="#panelAdmin">Panel admin</a>
       <nav class="nav-links" aria-label="Navegación principal">
         <a href="#como-funciona">Cómo funciona</a>
         <a href="#profesionales">Para profesionales</a>
@@ -253,7 +282,7 @@
             </form>
             <div class="status-message" id="authGlobalMessage" role="status"></div>
           </section>
-          <div id="accountBar" class="account-bar hidden"><span>Sesión iniciada: <strong id="accountEmail"></strong></span><button class="btn btn-outline" type="button" onclick="cerrarSesion()">Cerrar sesión</button></div>
+          <div id="accountBar" class="account-bar hidden"><span>Sesión iniciada: <strong id="accountEmail"></strong></span><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="adminAccessButton" class="btn btn-outline hidden" type="button" onclick="abrirPanelAdmin()">Panel admin</button><button class="btn btn-outline" type="button" onclick="cerrarSesion()">Cerrar sesión</button></div></div>
           <div id="applicationMessage" class="notice hidden" role="status"></div>
           <form id="professionalForm" class="hidden">
             <div class="form-grid">
@@ -280,6 +309,25 @@
     </section>
   </main>
 
+
+  <section class="admin-section" id="panelAdmin">
+    <div class="wrap">
+      <div class="admin-shell">
+        <div class="admin-head">
+          <div><span class="kicker">Administración</span><h2>Solicitudes profesionales</h2><p>Revisá las inscripciones y definí cuáles pasan a formar parte de CÓRTAME YA.</p></div>
+          <button class="btn btn-outline" type="button" onclick="cargarPanelAdmin()">Actualizar solicitudes</button>
+        </div>
+        <div class="admin-stats">
+          <div class="admin-stat"><span>Total de solicitudes</span><strong id="adminTotal">—</strong></div>
+          <div class="admin-stat"><span>Pendientes</span><strong id="adminPending">—</strong></div>
+          <div class="admin-stat"><span>Aprobadas</span><strong id="adminApproved">—</strong></div>
+        </div>
+        <div id="adminMessage" class="admin-message" role="status"></div>
+        <div id="requestList" class="request-list"><div class="admin-empty">Cargando solicitudes…</div></div>
+      </div>
+    </div>
+  </section>
+
   <footer class="footer">
     <div class="wrap footer-inner"><strong>CÓRTAME YA</strong><span>Conectando personas con profesionales.</span><span>© 2026 CÓRTAME YA</span></div>
   </footer>
@@ -290,6 +338,107 @@
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NJojszgxWjD-6akqZaH6pg_KhGMV_W0";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
     let currentUser = null;
+
+
+    let isAdmin = false;
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    }
+    function abrirPanelAdmin() {
+      if (!isAdmin) return;
+      const panel = document.getElementById('panelAdmin');
+      panel.classList.add('active');
+      panel.scrollIntoView({ behavior:'smooth', block:'start' });
+      cargarPanelAdmin();
+    }
+    async function verificarRolAdmin() {
+      isAdmin = false;
+      const nav = document.getElementById('adminNav');
+      const button = document.getElementById('adminAccessButton');
+      nav.classList.add('hidden');
+      button.classList.add('hidden');
+      if (!currentUser) return;
+      const { data, error } = await supabaseClient.from('profiles').select('rol').eq('id', currentUser.id).maybeSingle();
+      if (error) {
+        document.getElementById('adminMessage').textContent = '';
+        return;
+      }
+      isAdmin = data?.rol === 'admin';
+      if (isAdmin) {
+        nav.classList.remove('hidden');
+        button.classList.remove('hidden');
+      } else {
+        document.getElementById('panelAdmin').classList.remove('active');
+      }
+    }
+    async function cargarPanelAdmin() {
+      if (!isAdmin || !currentUser) return;
+      const list = document.getElementById('requestList');
+      const message = document.getElementById('adminMessage');
+      message.textContent = 'Actualizando solicitudes…';
+      const { data: solicitudes, error } = await supabaseClient
+        .from('solicitudes_profesionales')
+        .select('id, usuario_id, nombre_negocio, tipo_negocio, rubro, ciudad, provincia, direccion, telefono_contacto, descripcion, estado, modalidad_atencion, zonas_cobertura, creado_en, motivo_rechazo')
+        .order('creado_en', { ascending:false });
+      if (error) {
+        message.textContent = 'No pudimos cargar las solicitudes: ' + error.message;
+        list.innerHTML = '<div class="admin-empty">No se pudieron cargar los datos.</div>';
+        return;
+      }
+      const ids = [...new Set((solicitudes || []).map(item => item.usuario_id).filter(Boolean))];
+      let perfiles = [];
+      if (ids.length) {
+        const { data, error: profileError } = await supabaseClient.from('profiles').select('id,email,nombre,telefono').in('id', ids);
+        if (!profileError) perfiles = data || [];
+      }
+      const perfilesPorId = Object.fromEntries(perfiles.map(p => [p.id,p]));
+      const rows = solicitudes || [];
+      document.getElementById('adminTotal').textContent = rows.length;
+      document.getElementById('adminPending').textContent = rows.filter(x => x.estado === 'pending').length;
+      document.getElementById('adminApproved').textContent = rows.filter(x => x.estado === 'approved').length;
+      message.textContent = rows.length ? 'Se encontraron ' + rows.length + ' solicitudes.' : '';
+      if (!rows.length) {
+        list.innerHTML = '<div class="admin-empty">Todavía no hay solicitudes profesionales.</div>';
+        return;
+      }
+      list.innerHTML = rows.map(item => {
+        const profile = perfilesPorId[item.usuario_id] || {};
+        const statusClass = item.estado === 'approved' ? 'approved' : item.estado === 'rejected' ? 'rejected' : '';
+        const statusLabel = item.estado === 'approved' ? 'Aprobada' : item.estado === 'rejected' ? 'Rechazada' : 'Pendiente';
+        const modalidad = item.modalidad_atencion === 'domicilio' ? 'A domicilio' : item.modalidad_atencion === 'ambas' ? 'Local y domicilio' : 'En local';
+        const rubro = item.tipo_negocio || '—';
+        const zonas = Array.isArray(item.zonas_cobertura) ? item.zonas_cobertura.join(', ') : '';
+        const fecha = item.creado_en ? new Date(item.creado_en).toLocaleString('es-AR') : '—';
+        const actions = item.estado === 'pending'
+          ? '<div class="request-actions"><button class="btn btn-primary" type="button" data-approve="' + escapeHtml(item.id) + '">Aprobar</button><input type="text" data-reason="' + escapeHtml(item.id) + '" placeholder="Motivo si la rechazás"><button class="btn btn-outline" type="button" data-reject="' + escapeHtml(item.id) + '">Rechazar</button></div>'
+          : (item.estado === 'rejected' ? '<div class="request-meta">Motivo de rechazo: ' + escapeHtml(item.motivo_rechazo || 'No indicado') + '</div>' : '');
+        return '<article class="request-card"><div class="request-top"><div><h3>' + escapeHtml(item.nombre_negocio) + '</h3><div class="request-meta">' + escapeHtml(profile.nombre || 'Profesional') + ' · ' + escapeHtml(profile.email || '') + '<br>Solicitud recibida: ' + escapeHtml(fecha) + '</div></div><span class="status-pill ' + statusClass + '">' + statusLabel + '</span></div><div class="request-details"><div><span>Rubro</span><strong>' + escapeHtml(rubro) + '</strong></div><div><span>Público</span><strong>' + escapeHtml(item.rubro || '—') + '</strong></div><div><span>WhatsApp</span><strong>' + escapeHtml(item.telefono_contacto || profile.telefono || '—') + '</strong></div><div><span>Modalidad</span><strong>' + modalidad + '</strong></div><div><span>Ubicación</span><strong>' + escapeHtml([item.ciudad,item.provincia].filter(Boolean).join(', ')) + '</strong></div><div><span>Dirección del local</span><strong>' + escapeHtml(item.direccion || 'No informada') + '</strong></div><div style="grid-column:1/-1"><span>Zonas de cobertura</span><strong>' + escapeHtml(zonas || 'No informadas') + '</strong></div><div style="grid-column:1/-1"><span>Descripción</span><strong>' + escapeHtml(item.descripcion || 'Sin descripción') + '</strong></div></div>' + actions + '</article>';
+      }).join('');
+      list.querySelectorAll('[data-approve]').forEach(btn => btn.addEventListener('click', () => cambiarEstadoSolicitud(btn.dataset.approve,'approved','')));
+      list.querySelectorAll('[data-reject]').forEach(btn => btn.addEventListener('click', () => {
+        const input = list.querySelector('[data-reason="' + CSS.escape(btn.dataset.reject) + '"]');
+        const reason = input ? input.value.trim() : '';
+        if (!reason) { message.textContent = 'Escribí un motivo antes de rechazar la solicitud.'; return; }
+        cambiarEstadoSolicitud(btn.dataset.reject,'rejected',reason);
+      }));
+    }
+    async function cambiarEstadoSolicitud(id, estado, motivo) {
+      if (!isAdmin || !currentUser) return;
+      const message = document.getElementById('adminMessage');
+      message.textContent = estado === 'approved' ? 'Aprobando solicitud…' : 'Registrando rechazo…';
+      const { error } = await supabaseClient.from('solicitudes_profesionales').update({
+        estado,
+        revisado_por: currentUser.id,
+        revisado_en: new Date().toISOString(),
+        motivo_rechazo: estado === 'rejected' ? motivo : null
+      }).eq('id',id).eq('estado','pending');
+      if (error) {
+        message.textContent = 'No se pudo actualizar la solicitud: ' + error.message;
+        return;
+      }
+      message.textContent = estado === 'approved' ? 'Solicitud aprobada correctamente.' : 'Solicitud rechazada correctamente.';
+      await cargarPanelAdmin();
+    }
 
     function mostrarRegistroCuenta() {
       document.getElementById('authChoice').classList.add('hidden');
@@ -341,7 +490,12 @@
         document.getElementById('nombreProfesional').value = metadata.full_name || metadata.name || '';
         document.getElementById('telefonoProfesional').value = metadata.phone || '';
         cargarEstadoSolicitud();
+        verificarRolAdmin();
       } else {
+        isAdmin = false;
+        document.getElementById('adminNav').classList.add('hidden');
+        document.getElementById('adminAccessButton').classList.add('hidden');
+        document.getElementById('panelAdmin').classList.remove('active');
         authPanel.classList.remove('hidden');
         accountBar.classList.add('hidden');
         professionalForm.classList.add('hidden');
