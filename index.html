@@ -425,18 +425,46 @@
     async function cambiarEstadoSolicitud(id, estado, motivo) {
       if (!isAdmin || !currentUser) return;
       const message = document.getElementById('adminMessage');
-      message.textContent = estado === 'approved' ? 'Aprobando solicitud…' : 'Registrando rechazo…';
-      const { error } = await supabaseClient.from('solicitudes_profesionales').update({
-        estado,
-        revisado_por: currentUser.id,
-        revisado_en: new Date().toISOString(),
-        motivo_rechazo: estado === 'rejected' ? motivo : null
-      }).eq('id',id).eq('estado','pending');
-      if (error) {
-        message.textContent = 'No se pudo actualizar la solicitud: ' + error.message;
+
+      if (estado === 'approved') {
+        const confirmar = window.confirm(
+          '¿Aprobar esta solicitud? Se creará el local y, si quedan beneficios, se asignarán tres meses gratis. Esta acción no se puede deshacer desde aquí.'
+        );
+        if (!confirmar) return;
+
+        message.textContent = 'Aprobando solicitud y creando el local…';
+        const { data, error } = await supabaseClient.rpc(
+          'aprobar_solicitud_profesional',
+          { p_solicitud_id: id }
+        );
+
+        if (error) {
+          message.textContent = 'No se pudo aprobar la solicitud: ' + error.message;
+          return;
+        }
+
+        const beneficio = data?.beneficio_lanzamiento
+          ? ' Se otorgaron tres meses gratis (beneficio #' + data.numero_beneficio + ' de 100).'
+          : ' El cupo de los 100 beneficios ya está completo; el local quedó sin período de prueba.';
+
+        message.textContent = 'Solicitud aprobada y local creado correctamente.' + beneficio;
+        await cargarPanelAdmin();
         return;
       }
-      message.textContent = estado === 'approved' ? 'Solicitud aprobada correctamente.' : 'Solicitud rechazada correctamente.';
+
+      message.textContent = 'Registrando rechazo…';
+      const { error } = await supabaseClient.from('solicitudes_profesionales').update({
+        estado: 'rejected',
+        revisado_por: currentUser.id,
+        revisado_en: new Date().toISOString(),
+        motivo_rechazo: motivo
+      }).eq('id',id).eq('estado','pending');
+
+      if (error) {
+        message.textContent = 'No se pudo rechazar la solicitud: ' + error.message;
+        return;
+      }
+      message.textContent = 'Solicitud rechazada correctamente.';
       await cargarPanelAdmin();
     }
 
