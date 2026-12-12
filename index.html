@@ -110,6 +110,20 @@
     .form-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 23px; flex-wrap: wrap; }
     .hidden { display: none !important; }
 
+    .professional-section { display:none; padding:45px 0 65px; background:#f7faf8; }
+    .professional-section.active { display:block; }
+    .professional-shell { background:#fff; border:1px solid var(--line); border-radius:22px; padding:25px; box-shadow:var(--shadow); }
+    .professional-head { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:20px; }
+    .professional-head h2 { margin:7px 0 5px; }
+    .professional-head p { color:var(--muted); font-size:12px; margin:0; }
+    .professional-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:18px 0; }
+    .professional-item { border:1px solid var(--line); border-radius:14px; padding:15px; background:#fbfcfb; min-width:0; }
+    .professional-item span { display:block; color:var(--muted); font-size:11px; margin-bottom:6px; }
+    .professional-item strong { display:block; font-size:14px; overflow-wrap:anywhere; }
+    .professional-status { display:inline-flex; border-radius:999px; padding:7px 11px; background:#eaf4ee; color:var(--green-dark); font-size:10px; font-weight:800; text-transform:uppercase; }
+    .professional-message { color:var(--muted); font-size:12px; line-height:1.6; margin-top:14px; }
+    @media(max-width:760px) { .professional-shell { padding:20px 15px; } .professional-grid { grid-template-columns:1fr 1fr; } }
+
     .admin-section { display:none; padding:55px 0 70px; background:#f7faf8; }
     .admin-section.active { display:block; }
     .admin-shell { background:#fff; border:1px solid var(--line); border-radius:22px; padding:25px; box-shadow:var(--shadow); }
@@ -309,6 +323,33 @@
     </section>
   </main>
 
+
+  <section class="professional-section" id="panelProfesional" aria-labelledby="panelProfesionalTitulo">
+    <div class="wrap">
+      <div class="professional-shell">
+        <div class="professional-head">
+          <div><span class="kicker">Mi espacio profesional</span><h2 id="panelProfesionalTitulo">Tu negocio</h2><p>Administrá la información principal de tu espacio en CÓRTAME YA.</p></div>
+          <button class="btn btn-outline" type="button" onclick="cargarEspacioProfesional()">Actualizar</button>
+        </div>
+        <div id="professionalPanelMessage" class="professional-message" role="status">Cargando los datos de tu negocio…</div>
+        <div id="professionalBusinessData" class="hidden">
+          <div class="professional-head">
+            <div><h2 id="professionalBusinessName"></h2><p id="professionalBusinessCategory"></p></div>
+            <span id="professionalSubscriptionBadge" class="professional-status">Suscripción</span>
+          </div>
+          <div class="professional-grid">
+            <div class="professional-item"><span>Ubicación</span><strong id="professionalLocation">—</strong></div>
+            <div class="professional-item"><span>Modalidad de atención</span><strong id="professionalModality">—</strong></div>
+            <div class="professional-item"><span>Dirección del establecimiento</span><strong id="professionalAddress">—</strong></div>
+            <div class="professional-item"><span>Zonas de cobertura</span><strong id="professionalZones">—</strong></div>
+            <div class="professional-item"><span>Inicio de prueba</span><strong id="professionalTrialStart">—</strong></div>
+            <div class="professional-item"><span>Fin de prueba</span><strong id="professionalTrialEnd">—</strong></div>
+          </div>
+          <p class="professional-message">Este es el primer paso de tu panel. En las próximas etapas incorporaremos servicios, agenda de turnos y estadísticas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="admin-section" id="panelAdmin">
     <div class="wrap">
@@ -524,6 +565,7 @@
         document.getElementById('adminNav').classList.add('hidden');
         document.getElementById('adminAccessButton').classList.add('hidden');
         document.getElementById('panelAdmin').classList.remove('active');
+        document.getElementById('panelProfesional').classList.remove('active');
         authPanel.classList.remove('hidden');
         accountBar.classList.add('hidden');
         professionalForm.classList.add('hidden');
@@ -531,8 +573,49 @@
       }
     }
 
+    async function cargarEspacioProfesional() {
+      const panel = document.getElementById('panelProfesional');
+      const message = document.getElementById('professionalPanelMessage');
+      const dataBox = document.getElementById('professionalBusinessData');
+      if (!currentUser) {
+        panel.classList.remove('active');
+        return;
+      }
+      panel.classList.add('active');
+      dataBox.classList.add('hidden');
+      message.textContent = 'Cargando los datos de tu negocio…';
+      const { data, error } = await supabaseClient.rpc('mi_espacio_profesional');
+      if (error) {
+        message.textContent = 'No pudimos cargar tu espacio profesional. ' + error.message;
+        panel.scrollIntoView({ behavior:'smooth', block:'start' });
+        return;
+      }
+      const negocio = Array.isArray(data) ? data[0] : data;
+      if (!negocio || !negocio.id) {
+        message.textContent = 'No encontramos un negocio asociado a esta cuenta profesional. Si tu solicitud fue aprobada recientemente, actualizá en unos segundos.';
+        panel.scrollIntoView({ behavior:'smooth', block:'start' });
+        return;
+      }
+      const fecha = valor => valor ? new Date(valor).toLocaleDateString('es-AR') : 'Aún no asignada';
+      const modalidad = negocio.modalidad_atencion === 'domicilio' ? 'A domicilio' : negocio.modalidad_atencion === 'ambas' ? 'En local y a domicilio' : 'En establecimiento';
+      const suscripcion = negocio.estado_suscripcion === 'trialing' ? 'Prueba gratuita activa' : negocio.estado_suscripcion === 'active' ? 'Activa' : negocio.estado_suscripcion === 'pending' ? 'Pendiente' : negocio.estado_suscripcion === 'past_due' ? 'Pago pendiente' : negocio.estado_suscripcion === 'paused' ? 'Pausada' : negocio.estado_suscripcion === 'cancelled' ? 'Cancelada' : negocio.estado_suscripcion === 'expired' ? 'Vencida' : 'En revisión';
+      document.getElementById('professionalBusinessName').textContent = negocio.nombre || 'Mi negocio';
+      document.getElementById('professionalBusinessCategory').textContent = [negocio.tipo_negocio, negocio.rubro === 'ambos' ? 'Público: ambos' : negocio.rubro === 'hombre' ? 'Público: hombres' : negocio.rubro === 'mujer' ? 'Público: mujeres' : ''].filter(Boolean).join(' · ');
+      document.getElementById('professionalSubscriptionBadge').textContent = suscripcion;
+      document.getElementById('professionalLocation').textContent = [negocio.ciudad, negocio.provincia].filter(Boolean).join(', ') || 'No informada';
+      document.getElementById('professionalModality').textContent = modalidad;
+      document.getElementById('professionalAddress').textContent = negocio.modalidad_atencion === 'domicilio' ? 'No corresponde: atención a domicilio' : (negocio.direccion || 'No informada');
+      document.getElementById('professionalZones').textContent = Array.isArray(negocio.zonas_cobertura) && negocio.zonas_cobertura.length ? negocio.zonas_cobertura.join(', ') : 'No informadas';
+      document.getElementById('professionalTrialStart').textContent = fecha(negocio.prueba_iniciada_en);
+      document.getElementById('professionalTrialEnd').textContent = fecha(negocio.prueba_finaliza_en);
+      message.textContent = 'Tu espacio profesional está listo.';
+      dataBox.classList.remove('hidden');
+      panel.scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+
     async function cargarEstadoSolicitud() {
       if (!currentUser) return;
+      document.getElementById('panelProfesional').classList.remove('active');
       const { data, error } = await supabaseClient
         .from('solicitudes_profesionales')
         .select('estado, nombre_negocio, motivo_rechazo')
@@ -552,8 +635,9 @@
           box.textContent = 'Tu solicitud para "' + solicitud.nombre_negocio + '" está pendiente de revisión. Te avisaremos cuando sea evaluada.';
           document.getElementById('professionalForm').classList.add('hidden');
         } else if (solicitud.estado === 'approved') {
-          box.textContent = 'Tu solicitud para "' + solicitud.nombre_negocio + '" fue aprobada. Próximamente vas a poder acceder a tu espacio profesional.';
+          box.textContent = 'Tu solicitud para "' + solicitud.nombre_negocio + '" fue aprobada. Ya podés ingresar a tu espacio profesional.';
           document.getElementById('professionalForm').classList.add('hidden');
+          await cargarEspacioProfesional();
         } else {
           box.textContent = 'Tu solicitud anterior fue rechazada. Motivo: ' + (solicitud.motivo_rechazo || 'No se indicó un motivo.') + ' Podés corregir los datos y volver a enviarla.';
           document.getElementById('professionalForm').classList.remove('hidden');
